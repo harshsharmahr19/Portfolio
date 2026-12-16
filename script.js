@@ -73,34 +73,35 @@ $(document).ready(function(){
     
 });
 
-/* Cinematic scroll reveals — keeps existing autoplay carousels and media intact */
-$(document).ready(function () {
-    var revealTargets = [
-        'section .title',
-        '.about .about-content > *',
-        '.services .serv-content .card',
-        '.work-list .work',
-        '.skills .skills-content > *',
-        '.contact .contact-content > *'
-    ].join(',');
 
-    var items = document.querySelectorAll(revealTargets);
-    if (!items.length || !('IntersectionObserver' in window)) return;
-
-    items.forEach(function (item, index) {
-        item.classList.add('motion-reveal');
-        item.style.setProperty('--motion-delay', (index % 4) * 85 + 'ms');
+/* Cinematic scroll choreography — preserves the original carousel autoplay */
+$(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var groups = [
+    { selector: '#about .about-content .left', direction: 'motion-left' },
+    { selector: '#about .about-content .right, #about .social-icons', direction: 'motion-right' },
+    { selector: '#services .serv-content .card', direction: '' },
+    { selector: '#portfolio .work-list .work', direction: '' },
+    { selector: '#skills .skills-content', direction: '' },
+    { selector: '#teams .carousel .card', direction: '' },
+    { selector: '#contact .contact-content .column', direction: '' },
+    { selector: 'section .title, #portfolio .title', direction: '' }
+  ];
+  var targets = [];
+  groups.forEach(function (group) {
+    document.querySelectorAll(group.selector).forEach(function (el, index) {
+      el.classList.add('motion-reveal');
+      if (group.direction) el.classList.add(group.direction);
+      el.style.setProperty('--motion-delay', (index % 3) * 130 + 'ms');
+      targets.push(el);
     });
-
-    document.body.classList.add('motion-ready');
-    var observer = new IntersectionObserver(function (entries, currentObserver) {
-        entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                currentObserver.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.14, rootMargin: '0px 0px -45px 0px' });
-
-    items.forEach(function (item) { observer.observe(item); });
+  });
+  var observer = new IntersectionObserver(function (entries, obs) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      obs.unobserve(entry.target);
+    });
+  }, { threshold: 0.16, rootMargin: '0px 0px -55px 0px' });
+  targets.forEach(function (el) { observer.observe(el); });
 });
