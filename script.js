@@ -72,3 +72,35 @@ $(document).ready(function(){
     });
     
 });
+
+/* Cinematic scroll reveals — keeps existing autoplay carousels and media intact */
+$(document).ready(function () {
+    var revealTargets = [
+        'section .title',
+        '.about .about-content > *',
+        '.services .serv-content .card',
+        '.work-list .work',
+        '.skills .skills-content > *',
+        '.contact .contact-content > *'
+    ].join(',');
+
+    var items = document.querySelectorAll(revealTargets);
+    if (!items.length || !('IntersectionObserver' in window)) return;
+
+    items.forEach(function (item, index) {
+        item.classList.add('motion-reveal');
+        item.style.setProperty('--motion-delay', (index % 4) * 85 + 'ms');
+    });
+
+    document.body.classList.add('motion-ready');
+    var observer = new IntersectionObserver(function (entries, currentObserver) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                currentObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.14, rootMargin: '0px 0px -45px 0px' });
+
+    items.forEach(function (item) { observer.observe(item); });
+});
